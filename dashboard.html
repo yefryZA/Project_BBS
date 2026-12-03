@@ -2,23 +2,14 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Dashboard Kiriman - PT. Berkah Baja Steel</title>
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="./manifest-dashboard.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Monitoring - PT. Farafa Lestari Abadi</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Library jsPDF & AutoTable untuk Export PDF -->
+  <!-- Library jsPDF & AutoTable untuk Download PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
-    input, button { -webkit-tap-highlight-color: transparent; }
-  </style>
 </head>
-<body class="min-h-screen pb-12 text-slate-800">
+<body class="min-h-screen pb-24 text-slate-800 bg-slate-50">
 
   <!-- Navbar Sticky -->
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
@@ -59,6 +50,30 @@
   </main>
 
   <!-- ========================================================= -->
+  <!-- TOMBOL PENGELUARAN SELALU STAY DI BAWAH LAYAR (FIXED) -->
+  <!-- ========================================================= -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-md border-t border-slate-200 px-3.5 py-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+    <div class="max-w-3xl mx-auto">
+      <button id="openExpenseModalBtn" type="button"
+        class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white shadow-sm flex items-center justify-between transition">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="text-left">
+            <p class="text-xs font-bold text-white leading-tight">Pengeluaran Operasional</p>
+           </div>
+        </div>
+        <span class="text-xs font-bold bg-rose-600 text-white px-3 py-1.5 rounded-lg shrink-0">
+          + Input
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- MODAL 1: INPUT PIN GEMBOK -->
   <!-- ========================================================= -->
   <div id="pinModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
@@ -70,7 +85,7 @@
           </svg>
         </div>
         <h3 class="text-sm font-bold text-slate-800">Masukkan PIN Akses</h3>
-        <p class="text-[11px] text-slate-500 mt-0.5">Untuk melihat harga beli, jual & margin</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Untuk melihat harga beli, jual, pengeluaran & margin</p>
       </div>
 
       <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="••••"
@@ -162,19 +177,38 @@
           </div>
         </div>
 
-        <!-- 3 Kartu Total di Bagian Head -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <div class="bg-slate-800/90 border border-slate-700/80 rounded-xl p-2.5">
-            <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Total Harga Beli</p>
-            <p id="sumHargaBeli" class="text-sm font-extrabold text-white mt-0.5">Rp 0</p>
+        <!-- Baris 1: Total Beli, Total Jual, Margin Kotor -->
+        <div class="grid grid-cols-3 gap-2 mb-2">
+          <div class="bg-slate-800/90 border border-slate-700/80 rounded-xl p-2">
+            <p class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Total Beli</p>
+            <p id="sumHargaBeli" class="text-xs sm:text-sm font-extrabold text-white mt-0.5">Rp 0</p>
           </div>
-          <div class="bg-slate-800/90 border border-slate-700/80 rounded-xl p-2.5">
-            <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Total Harga Jual</p>
-            <p id="sumHargaJual" class="text-sm font-extrabold text-sky-400 mt-0.5">Rp 0</p>
+          <div class="bg-slate-800/90 border border-slate-700/80 rounded-xl p-2">
+            <p class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Total Jual</p>
+            <p id="sumHargaJual" class="text-xs sm:text-sm font-extrabold text-sky-400 mt-0.5">Rp 0</p>
           </div>
-          <div class="bg-emerald-950/80 border border-emerald-700/60 rounded-xl p-2.5">
-            <p class="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold">Total Margin</p>
-            <p id="sumMargin" class="text-sm font-extrabold text-emerald-400 mt-0.5">Rp 0</p>
+          <div class="bg-slate-800/90 border border-slate-700/80 rounded-xl p-2">
+            <p class="text-[9px] uppercase tracking-wider text-amber-300 font-semibold">Margin Kotor</p>
+            <p id="sumMarginKotor" class="text-xs sm:text-sm font-extrabold text-amber-400 mt-0.5">Rp 0</p>
+          </div>
+        </div>
+
+        <!-- Baris 2: Pengeluaran & TOTAL MARGIN BERSIH (Setelah Potong Pengeluaran) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="bg-rose-950/70 border border-rose-800/60 rounded-xl p-2.5 flex items-center justify-between">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-rose-300 font-semibold">Total Pengeluaran</p>
+              <p id="sumPengeluaran" class="text-sm font-extrabold text-rose-400 mt-0.5">- Rp 0</p>
+            </div>
+            <button type="button" id="shortcutExpenseBtn"
+              class="text-[10px] font-bold bg-rose-900/80 hover:bg-rose-800 text-rose-200 px-2.5 py-1.5 rounded-lg border border-rose-700/60">
+              + Kelola
+            </button>
+          </div>
+
+          <div class="bg-emerald-950/90 border border-emerald-600/70 rounded-xl p-2.5">
+            <p class="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold">Total Margin Bersih</p>
+            <p id="sumMargin" class="text-base font-extrabold text-emerald-400 mt-0.5">Rp 0</p>
           </div>
         </div>
       </div>
@@ -202,7 +236,72 @@
     </div>
   </div>
 
-<!-- ========================================================= -->
+  <!-- ========================================================= -->
+  <!-- MODAL 4: POPUP PENGELUARAN (POTONG MARGIN) -->
+  <!-- ========================================================= -->
+  <div id="expenseModal" class="fixed inset-0 z-[55] hidden bg-slate-900/75 backdrop-blur-xs items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+      
+      <!-- Header Modal Pengeluaran -->
+      <div class="p-4 bg-slate-900 text-white rounded-t-3xl sm:rounded-t-2xl flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-sm font-bold">Pengeluaran Operasional</h3>
+          <p class="text-[11px] text-slate-400">Otomatis memotong dari Total Margin</p>
+        </div>
+        <button id="closeExpenseModal" type="button"
+          class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+          ✕
+        </button>
+      </div>
+
+      <!-- Ringkasan Total Pengeluaran & Sisa Margin -->
+      <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 grid grid-cols-2 gap-2 shrink-0">
+        <div class="bg-white rounded-xl p-2.5 border border-rose-200">
+          <p class="text-[10px] font-semibold text-slate-500">Total Pengeluaran</p>
+          <p id="expenseModalTotalOut" class="text-sm font-extrabold text-rose-600 mt-0.5">Rp 0</p>
+        </div>
+        <div class="bg-white rounded-xl p-2.5 border border-emerald-200">
+          <p class="text-[10px] font-semibold text-slate-500">Total Margin Bersih</p>
+          <p id="expenseModalNetMargin" class="text-sm font-extrabold text-emerald-600 mt-0.5">Rp 0</p>
+        </div>
+      </div>
+
+      <!-- Form Input Pengeluaran -->
+      <form id="expenseForm" class="p-4 border-b border-slate-200 bg-slate-50/80 space-y-2.5 shrink-0">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal</label>
+            <input type="date" id="expenseTanggal" required
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-slate-900" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Nominal (Rp)</label>
+            <input type="text" inputmode="numeric" id="expenseNominal" required placeholder="50.000"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-rose-600 outline-none focus:border-slate-900" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Keterangan Pengeluaran</label>
+          <div class="flex gap-2">
+            <input type="text" id="expenseKeterangan" required placeholder="Contoh: Uang makan, Solar, Tol, ATK..."
+              class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-slate-900" />
+            <button type="submit" id="saveExpenseBtn"
+              class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold shadow-sm transition shrink-0">
+              Simpan
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Daftar Riwayat Pengeluaran -->
+      <div id="expenseListContainer" class="p-4 overflow-y-auto flex-1 space-y-2">
+        <p class="text-center text-xs text-slate-400 py-6">Memuat data pengeluaran...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- MODAL KONFIRMASI HAPUS DATA (PILIHAN: MENGHAPUS / TIDAK) -->
   <!-- ========================================================= -->
   <div id="deleteConfirmModal" class="fixed inset-0 z-[60] hidden bg-slate-900/75 backdrop-blur-xs items-center justify-center p-4">
@@ -274,8 +373,8 @@
         </div>
 
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Pengurus Mobil</label>
-          <input type="text" id="editSopir" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold outline-none focus:border-blue-600" />
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Pengurus</label>
+          <input type="text" id="editPengurus" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold outline-none focus:border-blue-600" />
         </div>
 
         <!-- Bagian Harga di Form Edit -->
@@ -311,14 +410,14 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- SCRIPT UTAMA FIREBASE + PENGELUARAN + PDF -->
+  <!-- ========================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, update, remove, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // ========================================================
-    // PENGATURAN PIN GEMBOK (Ubah angka di bawah sesuai keinginan)
-    // ========================================================
-    const PIN_RAHASIA = "88526";
+    const PIN_RAHASIA = "2026";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBu9ANqvS0EwCnSrq6C5QJLuBvTIXO432s",
@@ -333,12 +432,13 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const kirimanRef = ref(db, "kiriman");
+    const pengeluaranRef = ref(db, "pengeluaran");
 
     let allItems = [];
+    let allExpenses = [];
     let isUnlocked = false;
-    let pendingActionAfterPin = "finance"; // "finance" atau "edit"
+    let pendingActionAfterPin = "finance";
 
-    // Palet warna background tipis-tipis untuk membedakan container tiap hari
     const dayThemes = [
       { bg: "bg-sky-50/90", border: "border-sky-200", badge: "bg-sky-100 text-sky-800" },
       { bg: "bg-emerald-50/90", border: "border-emerald-200", badge: "bg-emerald-100 text-emerald-800" },
@@ -348,7 +448,9 @@
     ];
 
     function formatRupiah(num) {
-      return "Rp " + (Number(num) || 0).toLocaleString("id-ID");
+      const val = Number(num) || 0;
+      const prefix = val < 0 ? "-Rp " : "Rp ";
+      return prefix + Math.abs(val).toLocaleString("id-ID");
     }
 
     function formatTanggalLengkap(isoDate) {
@@ -437,7 +539,7 @@
                   </p>
 
                   <p class="text-xs font-semibold text-slate-700">
-                    <span class="font-medium text-slate-500">Pengurus Mobil :</span> ${escapeHtml(item.sopir)}
+                    <span class="font-medium text-slate-500">Pengurus :</span> ${escapeHtml(item.pengurus)}
                   </p>
                 </div>
               </div>
@@ -476,8 +578,8 @@
       });
     }
 
-  // ========================================================
-    // FILTER TANGGAL, POPUP RINCIAN, PDF & HAPUS DATA
+    // ========================================================
+    // FILTER TANGGAL, POPUP RINCIAN, PENGELUARAN & MARGIN BERSIH
     // ========================================================
     function getFilteredFinanceItems() {
       const start = document.getElementById("filterStartDate").value;
@@ -485,6 +587,19 @@
 
       return allItems.filter((item) => {
         const tgl = item.tanggal || "";
+        if (start && end) return tgl >= start && tgl <= end;
+        if (start) return tgl >= start;
+        if (end) return tgl <= end;
+        return true;
+      });
+    }
+
+    function getFilteredExpenses() {
+      const start = document.getElementById("filterStartDate").value;
+      const end = document.getElementById("filterEndDate").value;
+
+      return allExpenses.filter((exp) => {
+        const tgl = exp.tanggal || "";
         if (start && end) return tgl >= start && tgl <= end;
         if (start) return tgl >= start;
         if (end) return tgl <= end;
@@ -511,6 +626,8 @@
       let totalJual = 0;
 
       const filtered = getFilteredFinanceItems();
+      const filteredExp = getFilteredExpenses();
+
       document.getElementById("financeSubtitle").textContent =
         `Periode: ${getSelectedPeriodLabel()} (${filtered.length} Unit)`;
 
@@ -547,13 +664,17 @@
         }).join("");
       }
 
-      const totalMargin = totalJual - totalBeli;
+      const marginKotor = totalJual - totalBeli;
+      const totalPengeluaran = filteredExp.reduce((sum, exp) => sum + (Number(exp.nominal) || 0), 0);
+      const marginBersih = marginKotor - totalPengeluaran;
+
       document.getElementById("sumHargaBeli").textContent = formatRupiah(totalBeli);
       document.getElementById("sumHargaJual").textContent = formatRupiah(totalJual);
-      document.getElementById("sumMargin").textContent = formatRupiah(totalMargin);
+      document.getElementById("sumMarginKotor").textContent = formatRupiah(marginKotor);
+      document.getElementById("sumPengeluaran").textContent = "- " + formatRupiah(totalPengeluaran);
+      document.getElementById("sumMargin").textContent = formatRupiah(marginBersih);
     }
 
-// Event Listener Filter Tanggal
     const filterStartEl = document.getElementById("filterStartDate");
     const filterEndEl = document.getElementById("filterEndDate");
 
@@ -575,6 +696,133 @@
       filterStartEl.value = "";
       filterEndEl.value = "";
       renderFinancePopup();
+    });
+
+    // ========================================================
+    // LOGIKA POPUP PENGELUARAN (FIREBASE REALTIME)
+    // ========================================================
+    const expenseModal = document.getElementById("expenseModal");
+    const expenseTanggalInput = document.getElementById("expenseTanggal");
+    const expenseNominalInput = document.getElementById("expenseNominal");
+    const expenseKeteranganInput = document.getElementById("expenseKeterangan");
+
+    expenseTanggalInput.value = new Date().toISOString().split("T")[0];
+
+    expenseNominalInput.addEventListener("input", (e) => {
+      const raw = e.target.value.replace(/\D/g, "");
+      e.target.value = raw ? Number(raw).toLocaleString("id-ID") : "";
+    });
+
+    function openExpenseModal() {
+      renderExpenseModal();
+      expenseModal.classList.remove("hidden");
+      expenseModal.classList.add("flex");
+    }
+
+    function renderExpenseModal() {
+      const totalMarginKotorAll = allItems.reduce((acc, item) => {
+        return acc + ((Number(item.hargaJual) || 0) - (Number(item.hargaBeli) || 0));
+      }, 0);
+      const totalPengeluaranAll = allExpenses.reduce((acc, exp) => acc + (Number(exp.nominal) || 0), 0);
+      const marginBersihAll = totalMarginKotorAll - totalPengeluaranAll;
+
+      document.getElementById("expenseModalTotalOut").textContent = formatRupiah(totalPengeluaranAll);
+      document.getElementById("expenseModalNetMargin").textContent = formatRupiah(marginBersihAll);
+
+      const container = document.getElementById("expenseListContainer");
+      const sorted = [...allExpenses].sort((a, b) => {
+        const dCmp = (b.tanggal || "").localeCompare(a.tanggal || "");
+        return dCmp !== 0 ? dCmp : (b.timestamp || 0) - (a.timestamp || 0);
+      });
+
+      if (sorted.length === 0) {
+        container.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Belum ada data pengeluaran yang dicatat.</p>`;
+        return;
+      }
+
+      container.innerHTML = sorted.map((exp) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-800 break-words">${escapeHtml(exp.keterangan)}</p>
+            <p class="text-[10px] text-slate-400 font-semibold mt-0.5">${formatTanggalLengkap(exp.tanggal)}</p>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="text-xs font-extrabold text-rose-600">- ${formatRupiah(exp.nominal)}</span>
+            <button type="button" data-exp-id="${exp.id}"
+              class="del-expense-btn w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold transition"
+              title="Hapus pengeluaran">
+              ✕
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".del-expense-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const expId = btn.dataset.expId;
+          if (!confirm("Hapus catatan pengeluaran ini?")) return;
+          try {
+            await remove(ref(db, `pengeluaran/${expId}`));
+          } catch (err) {
+            alert("Gagal menghapus pengeluaran: " + err.message);
+          }
+        });
+      });
+    }
+
+    document.getElementById("openExpenseModalBtn").addEventListener("click", () => {
+      if (isUnlocked) {
+        openExpenseModal();
+      } else {
+        openPinPrompt("expense");
+      }
+    });
+
+    document.getElementById("shortcutExpenseBtn").addEventListener("click", () => {
+      if (isUnlocked) {
+        openExpenseModal();
+      } else {
+        openPinPrompt("expense");
+      }
+    });
+
+    document.getElementById("closeExpenseModal").addEventListener("click", () => {
+      expenseModal.classList.add("hidden");
+      expenseModal.classList.remove("flex");
+    });
+
+    document.getElementById("expenseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isUnlocked) return;
+
+      const tanggal = expenseTanggalInput.value;
+      const keterangan = expenseKeteranganInput.value.trim();
+      const nominal = Number(expenseNominalInput.value.replace(/\D/g, "")) || 0;
+
+      if (!tanggal || !keterangan || nominal <= 0) {
+        alert("Mohon isi tanggal, nominal, dan keterangan pengeluaran dengan benar.");
+        return;
+      }
+
+      const saveBtn = document.getElementById("saveExpenseBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "...";
+
+      try {
+        await push(pengeluaranRef, {
+          tanggal,
+          keterangan,
+          nominal,
+          timestamp: Date.now()
+        });
+        expenseKeteranganInput.value = "";
+        expenseNominalInput.value = "";
+      } catch (err) {
+        alert("Gagal menyimpan pengeluaran: " + err.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Simpan";
+      }
     });
 
     // ========================================================
@@ -601,13 +849,11 @@
       deleteConfirmModal.classList.add("flex");
     });
 
-    // Pilihan: TIDAK
     confirmDeleteNoBtn.addEventListener("click", () => {
       deleteConfirmModal.classList.add("hidden");
       deleteConfirmModal.classList.remove("flex");
     });
 
-    // Pilihan: MENGHAPUS
     confirmDeleteYesBtn.addEventListener("click", async () => {
       if (!isUnlocked) return;
       const targets = getFilteredFinanceItems();
@@ -634,21 +880,21 @@
     });
 
     // ========================================================
-    // GENERATOR DOWNLOAD PDF RINCIAN & MARGIN (KIRI: RINCIAN, KANAN: TTD)
+    // GENERATOR DOWNLOAD PDF RINCIAN, PENGELUARAN & MARGIN BERSIH
     // ========================================================
     function downloadFinancePDF() {
       if (!isUnlocked) return;
       const filtered = getFilteredFinanceItems();
+      const filteredExp = getFilteredExpenses();
 
-      if (filtered.length === 0) {
-        alert("Tidak ada data kiriman pada tanggal yang dipilih.");
+      if (filtered.length === 0 && filteredExp.length === 0) {
+        alert("Tidak ada data kiriman maupun pengeluaran pada tanggal yang dipilih.");
         return;
       }
 
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF("p", "mm", "a4");
 
-      // Kop Laporan
       doc.setFont("helvetica", "bold");
       doc.setFontSize(14);
       doc.setTextColor(15, 23, 42);
@@ -657,7 +903,7 @@
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9.5);
       doc.setTextColor(71, 85, 105);
-      doc.text(`Laporan Rincian Kiriman Material • Periode: ${getSelectedPeriodLabel()}`, 14, 24);
+      doc.text(`Laporan Rincian Kiriman & Margin • Periode: ${getSelectedPeriodLabel()}`, 14, 24);
 
       const tglCetak = new Date().toLocaleDateString("id-ID", {
         day: "numeric",
@@ -667,12 +913,10 @@
       doc.setFontSize(8.5);
       doc.text(`Dicetak: ${tglCetak}`, 196, 24, { align: "right" });
 
-      // Garis Pembatas Header
       doc.setDrawColor(203, 213, 225);
       doc.setLineWidth(0.5);
       doc.line(14, 28, 196, 28);
 
-      // Siapkan Data Tabel (Urut kronologis dari awal)
       const sorted = [...filtered].sort((a, b) => {
         const dCmp = (a.tanggal || "").localeCompare(b.tanggal || "");
         if (dCmp !== 0) return dCmp;
@@ -701,7 +945,9 @@
         ];
       });
 
-      const totalMargin = totalJual - totalBeli;
+      const marginKotor = totalJual - totalBeli;
+      const totalPengeluaran = filteredExp.reduce((acc, exp) => acc + (Number(exp.nominal) || 0), 0);
+      const marginBersih = marginKotor - totalPengeluaran;
 
       doc.autoTable({
         startY: 33,
@@ -735,67 +981,109 @@
         margin: { left: 14, right: 14 }
       });
 
-      // Posisi setelah tabel utama selesai
-      let currentY = doc.lastAutoTable.finalY + 10;
+      let currentY = doc.lastAutoTable.finalY + 8;
 
-      // Pindah halaman baru jika sisa ruang bawah tidak cukup
-      if (currentY + 42 > 285) {
+      if (filteredExp.length > 0) {
+        const expSorted = [...filteredExp].sort((a, b) => (a.tanggal || "").localeCompare(b.tanggal || ""));
+        const expRows = expSorted.map((exp, idx) => [
+          idx + 1,
+          formatTanggalSingkat(exp.tanggal),
+          exp.keterangan || "-",
+          "- " + (Number(exp.nominal) || 0).toLocaleString("id-ID")
+        ]);
+
+        doc.autoTable({
+          startY: currentY,
+          head: [["No", "Tgl", "Keterangan Pengeluaran", "Nominal (Rp)"]],
+          body: expRows,
+          theme: "grid",
+          styles: {
+            font: "helvetica",
+            fontSize: 8,
+            cellPadding: 2,
+            textColor: [30, 41, 59],
+            lineColor: [254, 205, 211],
+            lineWidth: 0.3
+          },
+          headStyles: {
+            fillColor: [190, 18, 60],
+            textColor: [255, 255, 255],
+            fontStyle: "bold"
+          },
+          columnStyles: {
+            0: { halign: "center", cellWidth: 10 },
+            1: { halign: "center", cellWidth: 22 },
+            2: { cellWidth: 118 },
+            3: { halign: "right", cellWidth: 32, fontStyle: "bold", textColor: [190, 18, 60] }
+          },
+          margin: { left: 14, right: 14 }
+        });
+
+        currentY = doc.lastAutoTable.finalY + 10;
+      }
+
+      if (currentY + 52 > 285) {
         doc.addPage();
         currentY = 20;
       }
 
-      // ========================================================
-      // BAGIAN KIRI: TABEL RINCIAN TOTAL (x = 14)
-      // ========================================================
       const boxX = 14;
-      const boxW = 88;
-      const boxH = 27;
+      const boxW = 92;
+      const boxH = 44;
 
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(203, 213, 225);
       doc.setLineWidth(0.35);
       doc.roundedRect(boxX, currentY, boxW, boxH, 1.5, 1.5, "FD");
 
-      // Baris 1: Total Harga Beli
-      doc.setFontSize(9);
+      doc.setFontSize(8.5);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(71, 85, 105);
-      doc.text("Total Harga Beli", boxX + 4, currentY + 6.5);
+      doc.text("Total Harga Beli", boxX + 4, currentY + 6);
       doc.setFont("helvetica", "bold");
       doc.setTextColor(15, 23, 42);
-      doc.text(formatRupiah(totalBeli), boxX + boxW - 4, currentY + 6.5, { align: "right" });
+      doc.text(formatRupiah(totalBeli), boxX + boxW - 4, currentY + 6, { align: "right" });
+      doc.line(boxX, currentY + 8.5, boxX + boxW, currentY + 8.5);
 
-      doc.line(boxX, currentY + 9.5, boxX + boxW, currentY + 9.5);
-
-      // Baris 2: Total Harga Jual
       doc.setFont("helvetica", "normal");
       doc.setTextColor(71, 85, 105);
-      doc.text("Total Harga Jual", boxX + 4, currentY + 15.5);
+      doc.text("Total Harga Jual", boxX + 4, currentY + 14.5);
       doc.setFont("helvetica", "bold");
       doc.setTextColor(3, 105, 161);
-      doc.text(formatRupiah(totalJual), boxX + boxW - 4, currentY + 15.5, { align: "right" });
+      doc.text(formatRupiah(totalJual), boxX + boxW - 4, currentY + 14.5, { align: "right" });
+      doc.line(boxX, currentY + 17, boxX + boxW, currentY + 17);
 
-      doc.line(boxX, currentY + 18.5, boxX + boxW, currentY + 18.5);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(71, 85, 105);
+      doc.text("Margin Kotor", boxX + 4, currentY + 23);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(180, 83, 9);
+      doc.text(formatRupiah(marginKotor), boxX + boxW - 4, currentY + 23, { align: "right" });
+      doc.line(boxX, currentY + 25.5, boxX + boxW, currentY + 25.5);
 
-      // Baris 3: Margin
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(71, 85, 105);
+      doc.text("Total Pengeluaran", boxX + 4, currentY + 31.5);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(190, 18, 60);
+      doc.text("- " + formatRupiah(totalPengeluaran), boxX + boxW - 4, currentY + 31.5, { align: "right" });
+      doc.line(boxX, currentY + 34, boxX + boxW, currentY + 34);
+
+      doc.setFontSize(9.5);
       doc.setFont("helvetica", "bold");
       doc.setTextColor(15, 23, 42);
-      doc.text("Margin", boxX + 4, currentY + 24);
+      doc.text("Total Margin Bersih", boxX + 4, currentY + 40.5);
       doc.setTextColor(5, 150, 105);
-      doc.text(formatRupiah(totalMargin), boxX + boxW - 4, currentY + 24, { align: "right" });
+      doc.text(formatRupiah(marginBersih), boxX + boxW - 4, currentY + 40.5, { align: "right" });
 
-      // ========================================================
-      // BAGIAN KANAN: BLOK TANDA TANGAN SEJAJAR (x = 160)
-      // ========================================================
       const signCenterX = 160;
 
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9.5);
       doc.setTextColor(30, 41, 59);
-      doc.text("Hormat kami,", signCenterX, currentY + 4, { align: "center" });
+      doc.text("Hormat kami,", signCenterX, currentY + 6, { align: "center" });
 
-      // Ruang kosong untuk TTD (21mm)
-      const nameY = currentY + 25;
+      const nameY = currentY + 32;
       doc.setFont("helvetica", "bold");
       doc.setFontSize(10);
       doc.setTextColor(15, 23, 42);
@@ -809,9 +1097,8 @@
       doc.setFont("helvetica", "bold");
       doc.setFontSize(8.5);
       doc.setTextColor(71, 85, 105);
-      doc.text("PT. Berkah Baja Steel", signCenterX, nameY + 6, { align: "center" });
+      doc.text("PT. BERKAH BAJA STEEL", signCenterX, nameY + 6, { align: "center" });
 
-      // Nama File PDF sesuai Pilihan Tanggal
       const startVal = filterStartEl.value;
       const endVal = filterEndEl.value;
       let fileSuffix = "Semua";
@@ -823,10 +1110,8 @@
         fileSuffix = `Sampai_${endVal}`;
       }
 
-      doc.save(`Laporan_Kiriman_BBS_${fileSuffix}.pdf`);
+      doc.save(`Laporan_Kiriman_FLA_${fileSuffix}.pdf`);
     }
-
-    document.getElementById("downloadPdfBtn").addEventListener("click", downloadFinancePDF);
 
     document.getElementById("downloadPdfBtn").addEventListener("click", downloadFinancePDF);
 
@@ -869,6 +1154,8 @@
         } else if (pendingActionAfterPin === "edit") {
           document.getElementById("editPriceLockedNotice").classList.add("hidden");
           document.getElementById("editPriceFields").classList.remove("hidden");
+        } else if (pendingActionAfterPin === "expense") {
+          openExpenseModal();
         }
       } else {
         pinError.textContent = "PIN salah, silakan coba lagi.";
@@ -919,6 +1206,8 @@
       updateLockIconUI();
       financeModal.classList.add("hidden");
       financeModal.classList.remove("flex");
+      expenseModal.classList.add("hidden");
+      expenseModal.classList.remove("flex");
     });
 
     // ========================================================
@@ -943,7 +1232,7 @@
       document.getElementById("editWaktu").value = item.waktu || "";
       document.getElementById("editPlat").value = item.plat || "";
       document.getElementById("editMuatan").value = item.muatan || "";
-      document.getElementById("editSopir").value = item.sopir || "";
+      document.getElementById("editPengurus").value = item.pengurus || "";
       document.getElementById("editHargaBeli").value = (Number(item.hargaBeli) || 0).toLocaleString("id-ID");
       document.getElementById("editHargaJual").value = (Number(item.hargaJual) || 0).toLocaleString("id-ID");
 
@@ -980,7 +1269,7 @@
         waktu: document.getElementById("editWaktu").value,
         plat: document.getElementById("editPlat").value.trim().toUpperCase(),
         muatan: document.getElementById("editMuatan").value.trim(),
-        sopir: document.getElementById("editSopir").value.trim(),
+        pengurus: document.getElementById("editPengurus").value.trim(),
         hargaBeli: isUnlocked ? (Number(document.getElementById("editHargaBeli").value.replace(/\D/g, "")) || 0) : existing.hargaBeli,
         hargaJual: isUnlocked ? (Number(document.getElementById("editHargaJual").value.replace(/\D/g, "")) || 0) : existing.hargaJual
       };
@@ -1006,13 +1295,29 @@
       }
     });
 
-    // Listener Real-time Firebase
+    // ========================================================
+    // LISTENER REAL-TIME FIREBASE (KIRIMAN & PENGELUARAN)
+    // ========================================================
     onValue(kirimanRef, (snapshot) => {
       const val = snapshot.val() || {};
       allItems = Object.entries(val).map(([id, item]) => ({ id, ...item }));
       renderDashboard();
       if (!financeModal.classList.contains("hidden")) {
         renderFinancePopup();
+      }
+      if (!expenseModal.classList.contains("hidden")) {
+        renderExpenseModal();
+      }
+    });
+
+    onValue(pengeluaranRef, (snapshot) => {
+      const val = snapshot.val() || {};
+      allExpenses = Object.entries(val).map(([id, exp]) => ({ id, ...exp }));
+      if (!financeModal.classList.contains("hidden")) {
+        renderFinancePopup();
+      }
+      if (!expenseModal.classList.contains("hidden")) {
+        renderExpenseModal();
       }
     });
   </script>
